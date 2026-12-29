@@ -1,0 +1,170 @@
+@import 'tailwindcss';
+
+/*
+ * As cores vêm de src/config/site.ts (theme.colors) e são injetadas como
+ * variáveis CSS (--brand-*) no <head> durante o build. Os valores abaixo são
+ * apenas fallback (ficam em @layer para perder para as variáveis do <head>).
+ */
+@layer base {
+  :root {
+    --brand-primary: #0f1b2d;
+    --brand-primary-soft: #1e3350;
+    --brand-accent: #4fb3a9;
+    --brand-accent-deep: #1d6b64;
+    --brand-white: #ffffff;
+    --brand-surface: #f6f7f5;
+    --brand-muted: #64748b;
+    --header-h: 76px;
+  }
+}
+
+/* Ângulo animável para as bordas em gradiente cônico */
+@property --angle {
+  syntax: '<angle>';
+  initial-value: 0deg;
+  inherits: false;
+}
+
+@theme inline {
+  --color-primary: var(--brand-primary);
+  --color-primary-soft: var(--brand-primary-soft);
+  --color-accent: var(--brand-accent);
+  --color-accent-deep: var(--brand-accent-deep);
+  --color-accent-light: color-mix(in srgb, var(--brand-accent) 55%, white);
+  --color-surface: var(--brand-surface);
+  --color-muted: var(--brand-muted);
+  /* texto corrido com contraste AA também sobre o fundo claro */
+  --color-ink: color-mix(in srgb, var(--brand-muted) 82%, var(--brand-primary));
+  --color-line: color-mix(in srgb, var(--brand-primary) 12%, transparent);
+  --color-line-light: color-mix(in srgb, var(--brand-white) 12%, transparent);
+
+  --font-serif: 'Knewave', 'Arial Black', sans-serif;
+  --font-sans: 'Barlow', system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  --ease-soft: cubic-bezier(0.22, 1, 0.36, 1);
+
+  --animate-marquee: marquee 40s linear infinite;
+  --animate-shimmer: shimmer 6s linear infinite;
+  --animate-spin-slow: spin-angle 8s linear infinite;
+  --animate-float: float 7s ease-in-out infinite;
+  --animate-ping-soft: ping-soft 2.4s cubic-bezier(0, 0, 0.2, 1) infinite;
+
+  @keyframes marquee {
+    to {
+      transform: translateX(-50%);
+    }
+  }
+  @keyframes shimmer {
+    to {
+      background-position: 200% center;
+    }
+  }
+  @keyframes spin-angle {
+    to {
+      --angle: 360deg;
+    }
+  }
+  @keyframes float {
+    0%,
+    100% {
+      transform: translateY(0);
+    }
+    50% {
+      transform: translateY(-10px);
+    }
+  }
+  @keyframes ping-soft {
+    75%,
+    100% {
+      transform: scale(1.9);
+      opacity: 0;
+    }
+  }
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: calc(var(--header-h) + 12px);
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    @apply bg-surface font-sans text-primary antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  h1,
+  h2,
+  h3 {
+    @apply font-serif font-normal;
+    letter-spacing: 0;
+    text-wrap: balance;
+  }
+  p {
+    text-wrap: pretty;
+  }
+  ::selection {
+    background: color-mix(in srgb, var(--brand-accent) 35%, transparent);
+    color: var(--brand-primary);
+  }
+  :focus-visible {
+    outline: 2px solid var(--brand-accent);
+    outline-offset: 3px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.001ms !important;
+      animation-iteration-count: 1 !important;
+    }
+  }
+}
+
+@layer components {
+  .container-x {
+    @apply mx-auto w-full max-w-[1240px] px-5 sm:px-8 lg:px-12;
+  }
+
+  /* Rótulo de seção em pílula de vidro */
+  .eyebrow {
+    @apply inline-flex items-center gap-2.5 rounded-full border px-3.5 py-1.5 font-sans text-[0.66rem] font-medium tracking-[0.24em] uppercase backdrop-blur-md;
+    border-color: color-mix(in srgb, currentColor 30%, transparent);
+    background: color-mix(in srgb, currentColor 7%, transparent);
+  }
+  .eyebrow::before {
+    content: '';
+    @apply block size-1.5 rounded-full bg-current;
+    box-shadow: 0 0 10px currentColor;
+  }
+
+  /* ---------- Botões ---------- */
+  .btn-primary {
+    @apply btn bg-primary text-white hover:bg-primary-soft;
+    box-shadow:
+      0 1px 0 0 rgb(255 255 255 / 0.15) inset,
+      0 14px 30px -14px color-mix(in srgb, var(--brand-primary) 80%, transparent);
+  }
+}
+
+/* Botão base: pílula com reflexo de luz que atravessa no hover */
+@utility btn {
+  @apply relative inline-flex cursor-pointer items-center justify-center gap-3 overflow-hidden rounded-full px-7 py-4 text-[0.76rem] font-medium tracking-[0.16em] uppercase transition-all duration-500 hover:-translate-y-0.5;
+  transition-timing-function: var(--ease-soft);
+  isolation: isolate;
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(110deg, transparent 30%, rgb(255 255 255 / 0.45) 50%, transparent 70%);
+    transform: translateX(-120%);
+    transition: transform 0.9s var(--ease-soft);
+  }
+  &:hover::after {
+    transform: translateX(120%);
+  }
+}
